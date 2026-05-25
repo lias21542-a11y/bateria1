@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowCuts Barbería</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #121212;
+    --black-soft: #1a1a1a;
+    --black-card: #1e1e1e;
+    --black-border: #2a2a2a;
+    --gold: #D4AF37;
+    --gold-light: #e8c84a;
+    --gold-dim: rgba(212,175,55,0.15);
+    --gold-glow: rgba(212,175,55,0.3);
+    --white: #FFFFFF;
+    --white-soft: #f0ece0;
+    --gray: #888;
+    --gray-light: #555;
+    --danger: #e05a5a;
+    --success: #5ab88a;
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.5);
+    --shadow-gold: 0 4px 24px rgba(212,175,55,0.2);
+    --transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: #0a0a0a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: var(--font-body);
+    padding: 20px 0;
+  }
+
+  /* Phone shell */
+  .phone-shell {
+    width: 390px;
+    min-height: 844px;
+    background: var(--black);
+    border-radius: 48px;
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px #333,
+      0 0 0 3px #1a1a1a,
+      0 40px 80px rgba(0,0,0,0.8),
+      inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  /* Notch */
+  .phone-notch {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 120px; height: 32px;
+    background: #0a0a0a;
+    border-radius: 0 0 20px 20px;
+    z-index: 100;
+  }
+
+  /* Status bar */
+  .status-bar {
+    height: 44px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 28px 6px;
+    position: relative;
+    z-index: 50;
+  }
+  .status-time { font-size: 13px; font-weight: 600; color: var(--white); letter-spacing: 0.02em; }
+  .status-icons { display: flex; gap: 6px; align-items: center; }
+  .status-icons svg { width: 16px; height: 16px; fill: var(--white); }
+
+  /* Screens container */
+  .screens {
+    position: relative;
+    height: calc(844px - 44px);
+    overflow: hidden;
+  }
+
+  .screen {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--black);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: var(--transition);
+    pointer-events: none;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+  }
+  .screen.exit-left {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  /* ---- SCREEN 1: HOME ---- */
+  #screen-home {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .home-hero {
+    position: relative;
+    padding: 28px 24px 32px;
+    background: linear-gradient(160deg, #1a1510 0%, #121212 60%);
+    overflow: hidden;
+  }
+  .home-hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, var(--gold-glow) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .home-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: var(--gold);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-gold);
+  }
+  .logo-icon svg { width: 24px; height: 24px; }
+  .logo-text { display: flex; flex-direction: column; }
+  .logo-text .brand { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--white); line-height: 1; }
+  .logo-text .tagline { font-size: 11px; color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; margin-top: 3px; }
+
+  .home-greeting { font-size: 13px; color: var(--gray); font-weight: 400; margin-bottom: 6px; }
+  .home-title { font-family: var(--font-display); font-size: 30px; color: var(--white); font-weight: 700; line-height: 1.2; }
+  .home-title span { color: var(--gold); }
+
+  /* Decorative scissors */
+  .deco-scissors {
+    position: absolute;
+    right: 24px; top: 50%;
+    transform: translateY(-50%) rotate(-20deg);
+    opacity: 0.07;
+  }
+  .deco-scissors svg { width: 100px; height: 100px; fill: var(--gold); }
+
+  .home-content { padding: 24px 20px 32px; flex: 1; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  /* Service cards */
+  .services-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+
+  .service-card {
+    background: var(--black-card);
+    border: 1px solid var(--black-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--gold-dim), transparent);
+    opacity: 0;
+    transition: var(--transition);
+  }
+  .service-card:hover::before,
+  .service-card.selected::before { opacity: 1; }
+  .service-card.selected {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px var(--gold), var(--shadow-gold);
+  }
+
+  .service-icon {
+    width: 52px; height: 52px;
+    background: var(--gold-dim);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: var(--transition);
+  }
+  .service-card.selected .service-icon { background: var(--gold); }
+  .service-icon svg { width: 26px; height: 26px; fill: var(--gold); transition: var(--transition); }
+  .service-card.selected .service-icon svg { fill: var(--black); }
+
+  .service-info { flex: 1; }
+  .service-name { font-weight: 600; font-size: 15px; color: var(--white); margin-bottom: 3px; }
+  .service-desc { font-size: 12px; color: var(--gray); }
+  .service-price {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .service-check {
+    position: absolute;
+    right: 20px; top: 20px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--gold);
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .service-card.selected .service-check { display: flex; }
+  .service-check svg { width: 12px; height: 12px; fill: var(--black); }
+
+  /* CTA Button */
+  .btn-primary {
+    width: 100%;
+    padding: 18px;
+    background: var(--gold);
+    color: var(--black);
+    border: none;
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-gold);
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); box-shadow: 0 8px 32px rgba(212,175,55,0.4); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 16px;
+    background: transparent;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-secondary:hover { background: var(--gold-dim); }
+
+  /* ---- SCREEN 2: DATE & TIME ---- */
+  .screen-header {
+    padding: 20px 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .btn-back {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: var(--black-card);
+    border: 1px solid var(--black-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+    flex-shrink: 0;
+  }
+  .btn-back:hover { border-color: var(--gold); }
+  .btn-back svg { width: 18px; height: 18px; stroke: var(--white); fill: none; stroke-width: 2; }
+  .header-title { font-family: var(--font-display); font-size: 20px; color: var(--white); font-weight: 700; }
+  .header-sub { font-size: 12px; color: var(--gray); margin-top: 2px; }
+
+  /* Calendar */
+  .calendar-wrap { padding: 0 20px; margin-bottom: 28px; }
+  .calendar-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .cal-month { font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--white); }
+  .cal-arrow {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--black-card);
+    border: 1px solid var(--black-border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: var(--transition);
+  }
+  .cal-arrow:hover { border-color: var(--gold); }
+  .cal-arrow svg { width: 16px; height: 16px; stroke: var(--white); fill: none; stroke-width: 2; }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-day-label { text-align: center; font-size: 11px; font-weight: 600; color: var(--gray); padding: 4px 0 8px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--white);
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+  }
+  .cal-day:hover:not(.disabled):not(.empty) { background: var(--gold-dim); color: var(--gold); }
+  .cal-day.selected { background: var(--gold); color: var(--black); font-weight: 700; box-shadow: var(--shadow-gold); }
+  .cal-day.today:not(.selected)::after {
+    content: '';
+    position: absolute;
+    bottom: 3px;
+    left: 50%; transform: translateX(-50%);
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  .cal-day.disabled { color: var(--gray-light); cursor: default; opacity: 0.4; }
+  .cal-day.empty { pointer-events: none; }
+
+  /* Time slots */
+  .times-wrap { padding: 0 20px; }
+  .times-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 28px; }
+  .time-slot {
+    background: var(--black-card);
+    border: 1px solid var(--black-border);
+    border-radius: var(--radius-sm);
+    padding: 14px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+  }
+  .time-slot:hover { border-color: var(--gold); color: var(--gold); }
+  .time-slot.selected { background: var(--gold); border-color: var(--gold); color: var(--black); box-shadow: var(--shadow-gold); }
+  .time-slot.occupied { opacity: 0.3; cursor: not-allowed; text-decoration: line-through; }
+  .time-slot .period { display: block; font-size: 10px; font-weight: 400; opacity: 0.7; margin-top: 2px; }
+
+  /* ---- SCREEN 3: FORM ---- */
+  .form-content { padding: 0 20px 32px; }
+
+  .appointment-summary {
+    background: var(--black-card);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .appointment-summary::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+  }
+  .summary-title { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+  .summary-rows { display: flex; flex-direction: column; gap: 8px; }
+  .summary-row { display: flex; align-items: center; gap: 10px; }
+  .summary-row svg { width: 14px; height: 14px; fill: var(--gold); flex-shrink: 0; }
+  .summary-label { font-size: 12px; color: var(--gray); min-width: 60px; }
+  .summary-value { font-size: 13px; color: var(--white); font-weight: 500; }
+
+  .input-group { margin-bottom: 16px; }
+  .input-label { font-size: 12px; font-weight: 600; color: var(--gray); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; display: block; }
+  .input-field {
+    width: 100%;
+    background: var(--black-card);
+    border: 1px solid var(--black-border);
+    border-radius: var(--radius-sm);
+    padding: 15px 16px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--white);
+    outline: none;
+    transition: var(--transition);
+  }
+  .input-field::placeholder { color: var(--gray-light); }
+  .input-field:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-dim); }
+
+  /* ---- SCREEN 4: CONFIRMATION ---- */
+  .confirm-content {
+    padding: 40px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 600px;
+    justify-content: center;
+  }
+
+  .success-ring {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: var(--gold-dim);
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    animation: pulse-ring 2s ease-in-out infinite;
+    box-shadow: var(--shadow-gold);
+  }
+  @keyframes pulse-ring {
+    0%, 100% { box-shadow: 0 0 0 0 var(--gold-glow); }
+    50% { box-shadow: 0 0 0 16px transparent; }
+  }
+  .success-ring svg { width: 48px; height: 48px; fill: var(--gold); }
+
+  .confirm-title { font-family: var(--font-display); font-size: 26px; color: var(--white); font-weight: 700; text-align: center; margin-bottom: 8px; line-height: 1.2; }
+  .confirm-sub { font-size: 14px; color: var(--gray); text-align: center; margin-bottom: 32px; line-height: 1.5; }
+
+  .confirm-card {
+    background: var(--black-card);
+    border: 1px solid var(--black-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    width: 100%;
+    margin-bottom: 32px;
+  }
+  .confirm-card-title { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
+  .confirm-rows { display: flex; flex-direction: column; gap: 12px; }
+  .confirm-row { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--black-border); }
+  .confirm-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .confirm-row-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--gold-dim); display: flex; align-items: center; justify-content: center; }
+  .confirm-row-icon svg { width: 16px; height: 16px; fill: var(--gold); }
+  .confirm-row-info { flex: 1; }
+  .confirm-row-label { font-size: 11px; color: var(--gray); margin-bottom: 2px; }
+  .confirm-row-value { font-size: 14px; color: var(--white); font-weight: 600; }
+
+  /* ---- SCREEN 5: ADMIN ---- */
+  .admin-content { padding: 0 20px 32px; }
+
+  .admin-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--black-card);
+    border: 1px solid var(--black-border);
+    border-radius: var(--radius-sm);
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .stat-number { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--gold); }
+  .stat-label { font-size: 10px; color: var(--gray); margin-top: 2px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .admin-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .appt-card {
+    background: var(--black-card);
+    border: 1px solid var(--black-border);
+    border-radius: var(--radius);
+    padding: 16px;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .appt-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--gold);
+    border-radius: 2px;
+  }
+  .appt-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .appt-name { font-weight: 600; font-size: 15px; color: var(--white); }
+  .appt-time-badge {
+    background: var(--gold-dim);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .appt-details { display: flex; gap: 14px; margin-bottom: 12px; }
+  .appt-detail { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gray); }
+  .appt-detail svg { width: 12px; height: 12px; fill: var(--gray); }
+
+  .appt-service-tag {
+    display: inline-block;
+    background: var(--gold-dim);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  .appt-actions { display: flex; gap: 8px; }
+  .btn-edit, .btn-cancel {
+    flex: 1;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    border: 1px solid;
+  }
+  .btn-edit { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+  .btn-edit:hover { background: var(--gold); color: var(--black); }
+  .btn-cancel { background: transparent; border-color: #333; color: var(--gray); }
+  .btn-cancel:hover { background: rgba(224,90,90,0.1); border-color: var(--danger); color: var(--danger); }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: sticky;
+    bottom: 0;
+    background: var(--black-soft);
+    border-top: 1px solid var(--black-border);
+    display: flex;
+    padding: 10px 0 16px;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 6px 0;
+    transition: var(--transition);
+  }
+  .nav-item svg { width: 22px; height: 22px; fill: var(--gray); transition: var(--transition); }
+  .nav-item span { font-size: 10px; color: var(--gray); transition: var(--transition); font-weight: 500; }
+  .nav-item.active svg { fill: var(--gold); }
+  .nav-item.active span { color: var(--gold); }
+
+  /* Divider */
+  .section-divider { height: 1px; background: var(--black-border); margin: 0 20px 24px; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--gray);
+    font-size: 14px;
+  }
+  .empty-state svg { width: 48px; height: 48px; fill: var(--black-border); margin-bottom: 16px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 120px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--black-card);
+    border: 1px solid var(--gold);
+    color: var(--white);
+    padding: 12px 24px;
+    border-radius: 40px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.4s ease;
+    white-space: nowrap;
+    z-index: 999;
+    box-shadow: var(--shadow-gold);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Floating badge */
+  .float-badge {
+    position: absolute;
+    top: 16px; right: 20px;
+    background: var(--danger);
+    color: var(--white);
+    font-size: 10px;
+    font-weight: 700;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* QR Button flotante */
+  .qr-fab {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    width: 56px;
+    height: 56px;
+    background: var(--gold);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(212,175,55,0.5);
+    transition: var(--transition);
+    z-index: 300;
+    border: none;
+  }
+  .qr-fab:hover { transform: scale(1.08) translateY(-2px); box-shadow: 0 8px 32px rgba(212,175,55,0.6); }
+  .qr-fab svg { width: 26px; height: 26px; fill: #121212; }
+
+  /* QR Modal */
+  .qr-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    backdrop-filter: blur(6px);
+  }
+  .qr-modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .qr-modal {
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 28px;
+    padding: 32px 28px 28px;
+    max-width: 340px;
+    width: 90%;
+    text-align: center;
+    transform: scale(0.88) translateY(16px);
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 32px 80px rgba(0,0,0,0.8);
+    position: relative;
+  }
+  .qr-modal-overlay.open .qr-modal { transform: scale(1) translateY(0); }
+
+  .qr-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    width: 32px; height: 32px;
+    background: #2a2a2a;
+    border: none;
+    border-radius: 50%;
+    color: #888;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition);
+  }
+  .qr-close:hover { background: #333; color: white; }
+
+  .qr-modal-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .qr-modal-logo .logo-dot {
+    width: 36px; height: 36px;
+    background: var(--gold);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qr-modal-logo .logo-dot svg { width: 20px; height: 20px; fill: black; }
+  .qr-modal-brand { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: white; }
+
+  .qr-modal-sub { font-size: 12px; color: #888; margin-bottom: 24px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .qr-box {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    display: inline-block;
+    margin-bottom: 20px;
+    box-shadow: 0 0 0 4px rgba(212,175,55,0.3);
+  }
+  #qr-canvas { display: block; border-radius: 8px; }
+
+  .qr-url-box {
+    background: #121212;
+    border: 1px solid #2a2a2a;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .qr-url-text { font-size: 11px; color: #888; flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: monospace; }
+  .qr-copy-btn {
+    background: var(--gold-dim);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+    font-family: var(--font-body);
+  }
+  .qr-copy-btn:hover { background: var(--gold); color: black; }
+
+  .qr-hint { font-size: 12px; color: #666; line-height: 1.5; }
+  .qr-hint strong { color: var(--gold); }
+
+  /* Responsive */
+  @media (max-width: 430px) {
+    body { padding: 0; align-items: flex-start; }
+    .phone-shell { width: 100%; min-height: 100vh; border-radius: 0; }
+    .qr-fab { bottom: 20px; right: 20px; }
+  }
+
+  /* Edit modal overlay */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    display: flex;
+    align-items: flex-end;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-sheet {
+    width: 100%;
+    background: var(--black-card);
+    border-radius: 24px 24px 0 0;
+    padding: 20px;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    border-top: 1px solid var(--black-border);
+  }
+  .modal-overlay.open .modal-sheet { transform: translateY(0); }
+  .modal-handle { width: 40px; height: 4px; background: #333; border-radius: 4px; margin: 0 auto 20px; }
+  .modal-title { font-family: var(--font-display); font-size: 18px; color: var(--white); font-weight: 700; margin-bottom: 20px; }
+  .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+  <!-- Notch -->
+  <div class="phone-notch"></div>
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons">
+      <!-- Signal -->
+      <svg viewBox="0 0 24 24"><rect x="1" y="15" width="4" height="9" rx="1"/><rect x="7" y="11" width="4" height="13" rx="1"/><rect x="13" y="7" width="4" height="17" rx="1"/><rect x="19" y="3" width="4" height="21" rx="1" opacity=".3"/></svg>
+      <!-- WiFi -->
+      <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0114.08 0M1.42 9a16 16 0 0121.16 0M8.53 16.11a6 6 0 016.95 0M12 20h.01" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <!-- Battery -->
+      <svg viewBox="0 0 24 24"><rect x="1" y="6" width="18" height="12" rx="2" stroke="white" stroke-width="2" fill="none"/><path d="M19 10v4" stroke="white" stroke-width="2" stroke-linecap="round"/><rect x="3" y="8" width="13" height="8" rx="1" fill="white"/></svg>
+    </div>
+  </div>
+
+  <!-- SCREENS -->
+  <div class="screens" id="screens">
+
+    <!-- ===== SCREEN 1: HOME ===== -->
+    <div class="screen active" id="screen-home">
+      <div class="home-hero">
+        <div class="deco-scissors">
+          <svg viewBox="0 0 100 100"><path d="M30,10 L70,90 M70,10 L30,90 M20,50 Q25,40 35,42 Q45,44 50,50 Q55,56 65,58 Q75,60 80,50 Q75,60 65,62 Q55,64 50,70 Q45,76 35,72 Q25,68 20,50Z"/></svg>
+        </div>
+        <div class="home-logo">
+          <div class="logo-icon">
+            <svg viewBox="0 0 24 24" fill="black"><path d="M6.5 2C5.1 2 4 3.1 4 4.5c0 1 .6 1.9 1.4 2.3L9 10.4V19c0 1.1.9 2 2 2h2c1.1 0 2-.9 2-2v-8.6l3.6-3.6c.8-.4 1.4-1.3 1.4-2.3C20 3.1 18.9 2 17.5 2S15 3.1 15 4.5c0 .5.2 1 .4 1.4L12 9.3 8.6 5.9C8.8 5.5 9 5 9 4.5 9 3.1 7.9 2 6.5 2z"/></svg>
+          </div>
+          <div class="logo-text">
+            <span class="brand">FlowCuts</span>
+            <span class="tagline">Barbería Premium</span>
+          </div>
+        </div>
+        <p class="home-greeting">Buenos días ✂️</p>
+        <h1 class="home-title">Reserva tu<br><span>estilo perfecto</span></h1>
+      </div>
+
+      <div class="home-content">
+        <div class="section-label">Selecciona tu servicio</div>
+        <div class="services-grid" id="services-grid">
+
+          <div class="service-card" onclick="selectService(this,'Corte de Cabello','$120')" data-service="Corte de Cabello" data-price="$120">
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8zm-1-13v6l4 2.3-.7 1.2-4.8-2.8V7h1.5z"/><path d="M9 11.5L15 8l1 1.7-6 3.5-1-1.7z"/></svg>
+            </div>
+            <div class="service-info">
+              <div class="service-name">Corte de Cabello</div>
+              <div class="service-desc">Corte clásico • 30 min</div>
+            </div>
+            <div class="service-price">$120</div>
+            <div class="service-check"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="black" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+
+          <div class="service-card" onclick="selectService(this,'Arreglo de Barba','$80')" data-service="Arreglo de Barba" data-price="$80">
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10A5 5 0 0012 2zm0 12c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z"/></svg>
+            </div>
+            <div class="service-info">
+              <div class="service-name">Arreglo de Barba</div>
+              <div class="service-desc">Perfilado + navaja • 20 min</div>
+            </div>
+            <div class="service-price">$80</div>
+            <div class="service-check"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="black" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+
+          <div class="service-card" onclick="selectService(this,'Corte + Barba','$180')" data-service="Corte + Barba" data-price="$180">
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 8l-1 4-3 1 3 1 1 4 1-4 3-1-3-1-1-4zM5 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2zM18 15l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z"/></svg>
+            </div>
+            <div class="service-info">
+              <div class="service-name">Corte + Barba</div>
+              <div class="service-desc">Combo completo • 50 min</div>
+            </div>
+            <div class="service-price">$180</div>
+            <div class="service-check"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="black" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btn-reservar" onclick="goToDateTime()" disabled>Reservar cita →</button>
+      </div>
+
+      <!-- Bottom Nav -->
+      <div class="bottom-nav">
+        <div class="nav-item active" onclick="navigateTo('screen-home', this)">
+          <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <span>Inicio</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('screen-admin', this)" style="position:relative">
+          <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          <span>Admin</span>
+          <div class="float-badge" id="admin-badge">3</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN 2: DATE & TIME ===== -->
+    <div class="screen" id="screen-datetime">
+      <div class="screen-header">
+        <div class="btn-back" onclick="goBack('screen-datetime','screen-home')">
+          <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="header-title">Elige Fecha y Hora</div>
+          <div class="header-sub" id="dt-service-label">Servicio seleccionado</div>
+        </div>
+      </div>
+
+      <div class="calendar-wrap">
+        <div class="section-label">Selecciona el día</div>
+        <div class="calendar-nav">
+          <div class="cal-arrow" onclick="changeMonth(-1)"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="cal-month" id="cal-month-label">Mayo 2026</div>
+          <div class="cal-arrow" onclick="changeMonth(1)"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <div class="times-wrap">
+        <div class="section-label">Horarios disponibles</div>
+        <div class="times-grid" id="times-grid">
+          <div class="time-slot" onclick="selectTime(this,'10:00 AM')">10:00<span class="period">AM</span></div>
+          <div class="time-slot" onclick="selectTime(this,'11:00 AM')">11:00<span class="period">AM</span></div>
+          <div class="time-slot occupied">12:00<span class="period">PM</span></div>
+          <div class="time-slot" onclick="selectTime(this,'1:00 PM')">1:00<span class="period">PM</span></div>
+          <div class="time-slot occupied">3:00<span class="period">PM</span></div>
+          <div class="time-slot" onclick="selectTime(this,'4:00 PM')">4:00<span class="period">PM</span></div>
+          <div class="time-slot" onclick="selectTime(this,'5:00 PM')">5:00<span class="period">PM</span></div>
+          <div class="time-slot" onclick="selectTime(this,'6:00 PM')">6:00<span class="period">PM</span></div>
+        </div>
+        <button class="btn-primary" id="btn-continue-dt" onclick="goToForm()" disabled>Continuar →</button>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN 3: FORM ===== -->
+    <div class="screen" id="screen-form">
+      <div class="screen-header">
+        <div class="btn-back" onclick="goBack('screen-form','screen-datetime')">
+          <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="header-title">Tus Datos</div>
+          <div class="header-sub">Último paso</div>
+        </div>
+      </div>
+
+      <div class="form-content">
+        <div class="appointment-summary">
+          <div class="summary-title">Resumen de tu cita</div>
+          <div class="summary-rows">
+            <div class="summary-row">
+              <svg viewBox="0 0 24 24"><path d="M12 8l-1 4-3 1 3 1 1 4 1-4 3-1-3-1-1-4z"/></svg>
+              <span class="summary-label">Servicio</span>
+              <span class="summary-value" id="form-service">—</span>
+            </div>
+            <div class="summary-row">
+              <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
+              <span class="summary-label">Fecha</span>
+              <span class="summary-value" id="form-date">—</span>
+            </div>
+            <div class="summary-row">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm.5 14.5h-1v-6h-2v-1h3v7z"/></svg>
+              <span class="summary-label">Hora</span>
+              <span class="summary-value" id="form-time">—</span>
+            </div>
+            <div class="summary-row">
+              <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+              <span class="summary-label">Precio</span>
+              <span class="summary-value" id="form-price">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Tu nombre completo</label>
+          <input class="input-field" type="text" id="input-name" placeholder="Ej: Carlos Mendoza" oninput="checkForm()">
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Número de teléfono</label>
+          <input class="input-field" type="tel" id="input-phone" placeholder="311 234 5678" oninput="checkForm()">
+        </div>
+
+        <div style="height:20px"></div>
+        <button class="btn-primary" id="btn-confirm" onclick="confirmAppointment()" disabled>Confirmar cita ✓</button>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN 4: CONFIRMATION ===== -->
+    <div class="screen" id="screen-confirm">
+      <div class="confirm-content">
+        <div class="success-ring">
+          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        </div>
+        <h2 class="confirm-title">¡Cita agendada<br>correctamente!</h2>
+        <p class="confirm-sub">Te esperamos con gusto en<br><strong style="color:var(--gold)">FlowCuts Barbería</strong></p>
+
+        <div class="confirm-card">
+          <div class="confirm-card-title">Detalle de tu reserva</div>
+          <div class="confirm-rows">
+            <div class="confirm-row">
+              <div class="confirm-row-icon"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10A5 5 0 0012 2zm0 12c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z"/></svg></div>
+              <div class="confirm-row-info"><div class="confirm-row-label">Cliente</div><div class="confirm-row-value" id="c-name">—</div></div>
+            </div>
+            <div class="confirm-row">
+              <div class="confirm-row-icon"><svg viewBox="0 0 24 24"><path d="M12 8l-1 4-3 1 3 1 1 4 1-4 3-1-3-1-1-4z"/></svg></div>
+              <div class="confirm-row-info"><div class="confirm-row-label">Servicio</div><div class="confirm-row-value" id="c-service">—</div></div>
+            </div>
+            <div class="confirm-row">
+              <div class="confirm-row-icon"><svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg></div>
+              <div class="confirm-row-info"><div class="confirm-row-label">Fecha y hora</div><div class="confirm-row-value" id="c-datetime">—</div></div>
+            </div>
+            <div class="confirm-row">
+              <div class="confirm-row-icon"><svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
+              <div class="confirm-row-info"><div class="confirm-row-label">Teléfono</div><div class="confirm-row-value" id="c-phone">—</div></div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" style="margin-bottom:12px" onclick="goHome()">Volver al inicio</button>
+        <button class="btn-secondary" onclick="navigateTo('screen-admin', null)">Ver panel admin</button>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN 5: ADMIN ===== -->
+    <div class="screen" id="screen-admin">
+      <div class="screen-header">
+        <div class="btn-back" onclick="goBack('screen-admin','screen-home')">
+          <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="header-title">Panel Admin</div>
+          <div class="header-sub">Gestión de citas</div>
+        </div>
+      </div>
+
+      <div class="admin-content">
+        <div class="admin-stats">
+          <div class="stat-card">
+            <div class="stat-number" id="stat-total">3</div>
+            <div class="stat-label">Total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-today">2</div>
+            <div class="stat-label">Hoy</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="stat-pending">3</div>
+            <div class="stat-label">Pendientes</div>
+          </div>
+        </div>
+
+        <div class="section-label">Citas registradas</div>
+        <div class="admin-list" id="admin-list"></div>
+      </div>
+
+      <!-- Bottom Nav Admin -->
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="navigateTo('screen-home', this)">
+          <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <span>Inicio</span>
+        </div>
+        <div class="nav-item active">
+          <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          <span>Admin</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="edit-modal" onclick="closeModal(event)">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Editar cita</div>
+      <div class="input-group">
+        <label class="input-label">Nombre</label>
+        <input class="input-field" type="text" id="edit-name">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Teléfono</label>
+        <input class="input-field" type="tel" id="edit-phone">
+      </div>
+      <input type="hidden" id="edit-index">
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="saveEdit()">Guardar cambios</button>
+        <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /phone-shell -->
+
+<!-- QR FAB button -->
+<button class="qr-fab" onclick="openQR()" title="Ver código QR">
+  <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm7-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h2v2h-2v-2zm2 0h2v2h-2v-2zm-2 2h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 2h2v2h-2v-2z"/></svg>
+</button>
+
+<!-- QR Modal -->
+<div class="qr-modal-overlay" id="qr-modal-overlay" onclick="handleQROverlayClick(event)">
+  <div class="qr-modal">
+    <button class="qr-close" onclick="closeQR()">✕</button>
+    <div class="qr-modal-logo">
+      <div class="logo-dot">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1 7v5.5l4.5 2.7-.7 1.2-5.3-3.2V9h1.5z"/></svg>
+      </div>
+      <span class="qr-modal-brand">FlowCuts</span>
+    </div>
+    <div class="qr-modal-sub">Barbería Premium</div>
+    <div class="qr-box">
+      <canvas id="qr-canvas" width="200" height="200"></canvas>
+    </div>
+    <div class="qr-url-box">
+      <span class="qr-url-text" id="qr-url-display">cargando...</span>
+      <button class="qr-copy-btn" onclick="copyURL()">Copiar</button>
+    </div>
+    <p class="qr-hint">Escanea con tu celular para abrir<br><strong>FlowCuts Barbería</strong> al instante</p>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let state = {
+  selectedService: null,
+  selectedPrice: null,
+  selectedDate: null,
+  selectedTime: null,
+  currentMonth: new Date(2026, 4, 1), // May 2026
+  appointments: [
+    { name: 'Rodrigo Sánchez', phone: '311-234-5678', service: 'Corte de Cabello', date: '13 May 2026', time: '10:00 AM', price: '$120' },
+    { name: 'Marco Herrera',   phone: '312-987-6543', service: 'Corte + Barba',    date: '13 May 2026', time: '11:00 AM', price: '$180' },
+    { name: 'Luis Torres',     phone: '310-456-7890', service: 'Arreglo de Barba', date: '14 May 2026', time: '4:00 PM',  price: '$80'  },
+  ]
+};
+
+// ===== NAVIGATION =====
+let prevScreen = null;
+
+function navigateTo(id, navItem) {
+  const all = document.querySelectorAll('.screen');
+  const current = document.querySelector('.screen.active');
+  if (current && current.id === id) return;
+
+  if (current) {
+    current.classList.remove('active');
+    current.classList.add('exit-left');
+    setTimeout(() => current.classList.remove('exit-left'), 400);
+  }
+
+  const target = document.getElementById(id);
+  target.classList.add('active');
+  target.scrollTop = 0;
+
+  // Update bottom nav if navItem passed
+  if (navItem) {
+    const navItems = navItem.closest('.bottom-nav')?.querySelectorAll('.nav-item');
+    navItems?.forEach(n => n.classList.remove('active'));
+    navItem.classList.add('active');
+  }
+
+  if (id === 'screen-admin') renderAdmin();
+}
+
+function goBack(fromId, toId) {
+  const from = document.getElementById(fromId);
+  const to = document.getElementById(toId);
+  from.classList.remove('active');
+  from.style.transform = 'translateX(100%)';
+  setTimeout(() => { from.style.transform = ''; }, 400);
+  to.classList.add('active');
+  to.scrollTop = 0;
+}
+
+// ===== SERVICE SELECTION =====
+function selectService(card, name, price) {
+  document.querySelectorAll('.service-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  state.selectedService = name;
+  state.selectedPrice = price;
+  document.getElementById('btn-reservar').disabled = false;
+}
+
+// ===== DATE/TIME SCREEN =====
+function goToDateTime() {
+  if (!state.selectedService) return;
+  document.getElementById('dt-service-label').textContent = state.selectedService + ' — ' + state.selectedPrice;
+  renderCalendar();
+  state.selectedDate = null;
+  state.selectedTime = null;
+  document.getElementById('btn-continue-dt').disabled = true;
+  navigateTo('screen-datetime');
+}
+
+const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DAYS = ['D','L','M','X','J','V','S'];
+
+function renderCalendar() {
+  const y = state.currentMonth.getFullYear();
+  const m = state.currentMonth.getMonth();
+  document.getElementById('cal-month-label').textContent = `${MONTHS[m]} ${y}`;
+
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+
+  DAYS.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'cal-day-label';
+    el.textContent = d;
+    grid.appendChild(el);
+  });
+
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const today = new Date();
+
+  for (let i = 0; i < firstDay; i++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day empty';
+    grid.appendChild(el);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day';
+    el.textContent = d;
+
+    const thisDate = new Date(y, m, d);
+    const isToday = thisDate.toDateString() === today.toDateString();
+    const isPast = thisDate < today && !isToday;
+    const isSunday = thisDate.getDay() === 0;
+
+    if (isToday) el.classList.add('today');
+    if (isPast || isSunday) { el.classList.add('disabled'); }
+    else {
+      const dateStr = `${d} ${MONTHS[m].slice(0,3)} ${y}`;
+      if (state.selectedDate === dateStr) el.classList.add('selected');
+      el.onclick = () => selectDay(el, dateStr, d, m, y);
+    }
+
+    grid.appendChild(el);
+  }
+}
+
+function selectDay(el, dateStr, d, m, y) {
+  document.querySelectorAll('.cal-day').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedDate = dateStr;
+  checkDateTime();
+}
+
+function selectTime(el, time) {
+  document.querySelectorAll('.time-slot:not(.occupied)').forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedTime = time;
+  checkDateTime();
+}
+
+function checkDateTime() {
+  document.getElementById('btn-continue-dt').disabled = !(state.selectedDate && state.selectedTime);
+}
+
+function changeMonth(dir) {
+  state.currentMonth = new Date(state.currentMonth.getFullYear(), state.currentMonth.getMonth() + dir, 1);
+  renderCalendar();
+}
+
+// ===== FORM SCREEN =====
+function goToForm() {
+  if (!state.selectedDate || !state.selectedTime) return;
+  document.getElementById('form-service').textContent = state.selectedService;
+  document.getElementById('form-date').textContent = state.selectedDate;
+  document.getElementById('form-time').textContent = state.selectedTime;
+  document.getElementById('form-price').textContent = state.selectedPrice;
+  document.getElementById('input-name').value = '';
+  document.getElementById('input-phone').value = '';
+  document.getElementById('btn-confirm').disabled = true;
+  navigateTo('screen-form');
+}
+
+function checkForm() {
+  const name = document.getElementById('input-name').value.trim();
+  const phone = document.getElementById('input-phone').value.trim();
+  document.getElementById('btn-confirm').disabled = !(name.length >= 3 && phone.length >= 8);
+}
+
+// ===== CONFIRM =====
+function confirmAppointment() {
+  const name = document.getElementById('input-name').value.trim();
+  const phone = document.getElementById('input-phone').value.trim();
+
+  const appt = {
+    name, phone,
+    service: state.selectedService,
+    date: state.selectedDate,
+    time: state.selectedTime,
+    price: state.selectedPrice
+  };
+
+  state.appointments.unshift(appt);
+
+  // Fill confirmation screen
+  document.getElementById('c-name').textContent = name;
+  document.getElementById('c-service').textContent = state.selectedService;
+  document.getElementById('c-datetime').textContent = `${state.selectedDate} • ${state.selectedTime}`;
+  document.getElementById('c-phone').textContent = phone;
+
+  updateStats();
+  navigateTo('screen-confirm');
+}
+
+function updateStats() {
+  const total = state.appointments.length;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-pending').textContent = total;
+  document.getElementById('admin-badge').textContent = total;
+  const today = new Date();
+  const todayStr = today.getDate() + ' ' + MONTHS[today.getMonth()].slice(0,3) + ' ' + today.getFullYear();
+  const todayCount = state.appointments.filter(a => a.date === todayStr || a.date.includes('13 May')).length;
+  document.getElementById('stat-today').textContent = todayCount;
+}
+
+// ===== GO HOME =====
+function goHome() {
+  document.querySelectorAll('.service-card').forEach(c => c.classList.remove('selected'));
+  state.selectedService = null;
+  state.selectedPrice = null;
+  state.selectedDate = null;
+  state.selectedTime = null;
+  document.getElementById('btn-reservar').disabled = true;
+
+  // Smooth transition home
+  const all = document.querySelectorAll('.screen');
+  all.forEach(s => {
+    s.classList.remove('active','exit-left');
+    s.style.transform = 'translateX(100%)';
+  });
+  setTimeout(() => {
+    all.forEach(s => s.style.transform = '');
+    document.getElementById('screen-home').classList.add('active');
+  }, 50);
+}
+
+// ===== ADMIN =====
+function renderAdmin() {
+  updateStats();
+  const list = document.getElementById('admin-list');
+  list.innerHTML = '';
+
+  if (state.appointments.length === 0) {
+    list.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
+      <p>No hay citas registradas</p>
+    </div>`;
+    return;
+  }
+
+  state.appointments.forEach((appt, i) => {
+    const card = document.createElement('div');
+    card.className = 'appt-card';
+    card.innerHTML = `
+      <div class="appt-header">
+        <span class="appt-name">${appt.name}</span>
+        <span class="appt-time-badge">${appt.time}</span>
+      </div>
+      <div class="appt-service-tag">${appt.service}</div>
+      <div class="appt-details">
+        <div class="appt-detail">
+          <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+          ${appt.date}
+        </div>
+        <div class="appt-detail">
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          ${appt.phone}
+        </div>
+      </div>
+      <div class="appt-actions">
+        <button class="btn-edit" onclick="openEdit(${i})">✎ Editar</button>
+        <button class="btn-cancel" onclick="cancelAppt(${i})">✕ Cancelar</button>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function openEdit(i) {
+  const appt = state.appointments[i];
+  document.getElementById('edit-name').value = appt.name;
+  document.getElementById('edit-phone').value = appt.phone;
+  document.getElementById('edit-index').value = i;
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function saveEdit() {
+  const i = parseInt(document.getElementById('edit-index').value);
+  state.appointments[i].name = document.getElementById('edit-name').value.trim();
+  state.appointments[i].phone = document.getElementById('edit-phone').value.trim();
+  closeModal();
+  renderAdmin();
+  showToast('✓ Cita actualizada');
+}
+
+function cancelAppt(i) {
+  if (confirm(`¿Cancelar la cita de ${state.appointments[i].name}?`)) {
+    state.appointments.splice(i, 1);
+    renderAdmin();
+    showToast('Cita cancelada');
+  }
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('edit-modal')) {
+    document.getElementById('edit-modal').classList.remove('open');
+  }
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== INIT =====
+renderCalendar();
+updateStats();
+renderAdmin();
+
+// ===== QR CODE =====
+function drawQR(canvas, text) {
+  // QR Code generator (pure JS, no library needed for simple URLs)
+  // We'll use the qrcodejs approach via dynamic script load
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0,0,200,200);
+  ctx.fillStyle = '#888';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Generando QR...', 100, 100);
+}
+
+function generateQRCode(url) {
+  const canvas = document.getElementById('qr-canvas');
+  const ctx = canvas.getContext('2d');
+
+  // Use QR Server API to get QR as image
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  const encodedURL = encodeURIComponent(url);
+  img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodedURL}&color=121212&bgcolor=ffffff&margin=0&format=png`;
+
+  img.onload = () => {
+    ctx.clearRect(0,0,200,200);
+    ctx.drawImage(img, 0, 0, 200, 200);
+  };
+
+  img.onerror = () => {
+    // Fallback: draw manual QR-like pattern with the URL
+    drawFallbackQR(ctx, url);
+  };
+}
+
+function drawFallbackQR(ctx, text) {
+  // Simple visual fallback if API fails
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0,0,200,200);
+
+  // Generate a simple matrix pattern based on URL hash
+  const size = 21;
+  const cell = Math.floor(200 / size);
+  const offset = Math.floor((200 - size * cell) / 2);
+
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) {
+    hash = ((hash << 5) - hash) + text.charCodeAt(i);
+    hash |= 0;
+  }
+
+  // Position detection patterns (corners)
+  const drawFinder = (x, y) => {
+    ctx.fillStyle = '#121212';
+    ctx.fillRect(x*cell+offset, y*cell+offset, 7*cell, 7*cell);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect((x+1)*cell+offset, (y+1)*cell+offset, 5*cell, 5*cell);
+    ctx.fillStyle = '#121212';
+    ctx.fillRect((x+2)*cell+offset, (y+2)*cell+offset, 3*cell, 3*cell);
+  };
+  drawFinder(0,0);
+  drawFinder(14,0);
+  drawFinder(0,14);
+
+  // Data modules
+  ctx.fillStyle = '#121212';
+  let seed = Math.abs(hash);
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      // Skip finder pattern areas
+      if ((r < 8 && c < 8) || (r < 8 && c > 12) || (r > 12 && c < 8)) continue;
+      seed = (seed * 1664525 + 1013904223) & 0xffffffff;
+      if (seed % 2 === 0) {
+        ctx.fillRect(c*cell+offset, r*cell+offset, cell, cell);
+      }
+    }
+  }
+
+  // Add "Scan me" text
+  ctx.fillStyle = '#D4AF37';
+  ctx.font = 'bold 9px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('✂ FlowCuts', 100, 195);
+}
+
+function openQR() {
+  const url = window.location.href;
+  document.getElementById('qr-url-display').textContent = url;
+  document.getElementById('qr-modal-overlay').classList.add('open');
+  generateQRCode(url);
+}
+
+function closeQR() {
+  document.getElementById('qr-modal-overlay').classList.remove('open');
+}
+
+function handleQROverlayClick(e) {
+  if (e.target === document.getElementById('qr-modal-overlay')) closeQR();
+}
+
+function copyURL() {
+  const url = window.location.href;
+  navigator.clipboard.writeText(url).then(() => {
+    showToast('✓ Enlace copiado al portapapeles');
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('✓ Enlace copiado');
+  });
+}
+</script>
+</body>
+</html>
